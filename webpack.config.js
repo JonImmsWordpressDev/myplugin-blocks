@@ -5,8 +5,9 @@ const { Compilation, ExternalModule, sources } = require('webpack');
 
 // WordPress 6.0 to 6.4 refuse to register a block.json script without a
 // sibling <name>.asset.php, so write one per entry listing the wp-* handles
-// it uses. wp-element is always listed: .babelrc compiles JSX to the global
-// wp.element.createElement, which no file imports.
+// it uses. wp-element is also listed when the output reads the global
+// wp.element: .babelrc compiles JSX to wp.element.createElement, which no file
+// imports. Plain DOM scripts (the alert-box view script) get no wp-element.
 class AssetPhpPlugin {
   apply(compiler) {
     compiler.hooks.thisCompilation.tap('AssetPhpPlugin', (compilation) => {
@@ -14,7 +15,9 @@ class AssetPhpPlugin {
         { name: 'AssetPhpPlugin', stage: Compilation.PROCESS_ASSETS_STAGE_ANALYSE },
         () => {
           for (const [name, entrypoint] of compilation.entrypoints) {
-            const deps = new Set(['wp-element']);
+            const js = compilation.getAsset(`${name}.js`);
+            const code = js.source.source().toString();
+            const deps = new Set(/\bwp\.element\b/.test(code) ? ['wp-element'] : []);
             for (const chunk of entrypoint.chunks) {
               for (const outer of compilation.chunkGraph.getChunkModulesIterable(chunk)) {
                 // Production builds fold externals into a ConcatenatedModule.
@@ -25,7 +28,6 @@ class AssetPhpPlugin {
                 }
               }
             }
-            const js = compilation.getAsset(`${name}.js`);
             const version = crypto.createHash('md5').update(js.source.source()).digest('hex').slice(0, 20);
             const list = [...deps].sort().map((dep) => `'${dep}'`).join(', ');
             compilation.emitAsset(
