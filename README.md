@@ -22,6 +22,7 @@ A professional WordPress plugin for building custom Gutenberg blocks with suppor
 2. **Latest Posts** (dynamic block)
    - Displays recent posts with live preview
    - Configurable post count (1-10)
+   - Optional category filter (stores category IDs; empty shows all categories)
    - Toggle featured images, dates, authors, excerpts
    - Responsive design
    - Server-side rendering with PHP

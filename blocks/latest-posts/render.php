@@ -18,6 +18,9 @@ $display_date = isset($attributes['displayDate']) ? (bool) $attributes['displayD
 $display_author = isset($attributes['displayAuthor']) ? (bool) $attributes['displayAuthor'] : false;
 $display_featured_image = isset($attributes['displayFeaturedImage']) ? (bool) $attributes['displayFeaturedImage'] : false;
 $order = isset($attributes['order']) && 'asc' === strtolower($attributes['order']) ? 'asc' : 'desc';
+$categories = isset($attributes['categories']) && is_array($attributes['categories'])
+    ? array_values(array_unique(array_filter(array_map('absint', $attributes['categories']))))
+    : array();
 
 // Query posts
 $query_args = array(
@@ -30,6 +33,11 @@ $query_args = array(
     // this query is flagged is_home. Core's Latest Posts block does the same.
     'ignore_sticky_posts' => true,
 );
+
+// An empty list keeps the default: posts from every category.
+if (!empty($categories)) {
+    $query_args['category__in'] = $categories;
+}
 
 $recent_posts = new WP_Query($query_args);
 

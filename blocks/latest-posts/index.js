@@ -1,6 +1,6 @@
 import { registerBlockType } from '@wordpress/blocks';
 import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
-import { PanelBody, RangeControl, ToggleControl, SelectControl } from '@wordpress/components';
+import { PanelBody, RangeControl, ToggleControl, SelectControl, FormTokenField } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { useSelect } from '@wordpress/data';
 import { format } from '@wordpress/date';
@@ -8,19 +8,56 @@ import { decodeEntities } from '@wordpress/html-entities';
 import './style.scss';
 
 function Edit({ attributes, setAttributes }) {
-    const { numberOfPosts, displayExcerpt, displayDate, displayAuthor, displayFeaturedImage, order } = attributes;
+    const { numberOfPosts, displayExcerpt, displayDate, displayAuthor, displayFeaturedImage, categories, order } = attributes;
+    const categoryIds = Array.isArray(categories) ? categories : [];
 
     const posts = useSelect(
         (select) => {
-            return select('core').getEntityRecords('postType', 'post', {
+            const query = {
                 per_page: numberOfPosts,
                 _embed: true,
                 order: order,
                 orderby: 'date',
-            });
+            };
+            if (categoryIds.length) {
+                query.categories = categoryIds.join(',');
+            }
+            return select('core').getEntityRecords('postType', 'post', query);
         },
-        [numberOfPosts, order]
+        [numberOfPosts, order, categoryIds.join(',')]
     );
+
+    const categoryList = useSelect(
+        (select) => select('core').getEntityRecords('taxonomy', 'category', {
+            per_page: -1,
+            context: 'view',
+        }),
+        []
+    );
+
+    const categoryNameById = {};
+    const categoryIdByName = {};
+    (categoryList || []).forEach((category) => {
+        const name = decodeEntities(category.name);
+        categoryNameById[category.id] = name;
+        categoryIdByName[name.toLowerCase()] = category.id;
+    });
+
+    const selectedCategoryNames = categoryList
+        ? categoryIds.map((id) => categoryNameById[id]).filter(Boolean)
+        : [];
+
+    const onCategoriesChange = (tokens) => {
+        const ids = [];
+        tokens.forEach((token) => {
+            const name = typeof token === 'string' ? token : token.value;
+            const id = categoryIdByName[String(name).trim().toLowerCase()];
+            if (id && !ids.includes(id)) {
+                ids.push(id);
+            }
+        });
+        setAttributes({ categories: ids });
+    };
 
     const blockProps = useBlockProps({
         className: 'latest-posts',
@@ -46,6 +83,19 @@ function Edit({ attributes, setAttributes }) {
                         ]}
                         onChange={(value) => setAttributes({ order: value })}
                     />
+                    <FormTokenField
+                        label={__('Categories', 'myplugin-blocks')}
+                        value={selectedCategoryNames}
+                        suggestions={Object.values(categoryNameById)}
+                        onChange={onCategoriesChange}
+                        disabled={!categoryList}
+                        __experimentalExpandOnFocus
+                        __experimentalShowHowTo={false}
+                        __nextHasNoMarginBottom
+                    />
+                    <p className="components-base-control__help">
+                        {__('Leave empty to show posts from all categories.', 'myplugin-blocks')}
+                    </p>
                 </PanelBody>
                 <PanelBody title={__('Display Settings', 'myplugin-blocks')}>
                     <ToggleControl
