@@ -36,6 +36,9 @@
     },
     "categories": {
       "type": "array",
+      "items": {
+        "type": "integer"
+      },
       "default": []
     },
     "order": {
