@@ -1,14 +1,22 @@
 import { registerBlockType } from '@wordpress/blocks';
-import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
-import { PanelBody, RangeControl, ToggleControl, SelectControl, FormTokenField } from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
+import { useBlockProps, InspectorControls, BlockControls, RichText } from '@wordpress/block-editor';
+import { PanelBody, RangeControl, ToggleControl, SelectControl, FormTokenField, ToolbarGroup, ToolbarDropdownMenu } from '@wordpress/components';
+import { __, sprintf } from '@wordpress/i18n';
 import { useSelect } from '@wordpress/data';
 import { dateI18n, getSettings as getDateSettings } from '@wordpress/date';
 import { decodeEntities } from '@wordpress/html-entities';
 import './style.scss';
 
+const HEADING_LEVELS = [2, 3, 4, 5];
+
 function Edit({ attributes, setAttributes }) {
     const { numberOfPosts, displayExcerpt, displayDate, displayAuthor, displayFeaturedImage, categories, order } = attributes;
+    // Blocks saved before the heading setting have no value: show the same default as render.php.
+    const heading = attributes.heading === undefined ? __('Latest Posts', 'myplugin-blocks') : attributes.heading;
+    const headingLevel = Math.min(5, Math.max(2, parseInt(attributes.headingLevel, 10) || 3));
+    const hasHeading = heading.replace(/<[^>]*>/g, '').trim() !== '';
+    const HeadingTag = `h${headingLevel}`;
+    const TitleTag = `h${hasHeading ? headingLevel + 1 : headingLevel}`;
     const categoryIds = Array.isArray(categories) ? categories : [];
 
     const posts = useSelect(
@@ -68,6 +76,23 @@ function Edit({ attributes, setAttributes }) {
 
     return (
         <>
+            <BlockControls>
+                <ToolbarGroup>
+                    <ToolbarDropdownMenu
+                        icon={<strong>{`H${headingLevel}`}</strong>}
+                        label={__('Change heading level', 'myplugin-blocks')}
+                        controls={HEADING_LEVELS.map((level) => ({
+                            title: sprintf(
+                                /* translators: %d: heading level, e.g. 2 */
+                                __('Heading %d', 'myplugin-blocks'),
+                                level
+                            ),
+                            isActive: level === headingLevel,
+                            onClick: () => setAttributes({ headingLevel: level }),
+                        }))}
+                    />
+                </ToolbarGroup>
+            </BlockControls>
             <InspectorControls>
                 <PanelBody title={__('Post Settings', 'myplugin-blocks')}>
                     <RangeControl
@@ -125,7 +150,14 @@ function Edit({ attributes, setAttributes }) {
             </InspectorControls>
 
             <div {...blockProps}>
-                <h3>{__('Latest Posts', 'myplugin-blocks')}</h3>
+                <RichText
+                    tagName={HeadingTag}
+                    className="latest-posts-heading"
+                    value={heading}
+                    onChange={(value) => setAttributes({ heading: value })}
+                    placeholder={__('Add a heading, or leave empty for none', 'myplugin-blocks')}
+                    aria-label={__('Latest Posts heading', 'myplugin-blocks')}
+                />
                 {!posts ? (
                     <p>{__('Loading...', 'myplugin-blocks')}</p>
                 ) : posts.length === 0 ? (
@@ -145,9 +177,9 @@ function Edit({ attributes, setAttributes }) {
                                         </div>
                                     )}
                                     <div className="post-content">
-                                        <h4 className="post-title">
+                                        <TitleTag className="post-title">
                                             <a href={post.link}>{title || __('(No title)', 'myplugin-blocks')}</a>
-                                        </h4>
+                                        </TitleTag>
                                         <div className="post-meta">
                                             {displayDate && (
                                                 <span className="post-date">

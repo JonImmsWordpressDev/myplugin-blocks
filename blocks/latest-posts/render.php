@@ -18,6 +18,12 @@ $display_date = isset($attributes['displayDate']) ? (bool) $attributes['displayD
 $display_author = isset($attributes['displayAuthor']) ? (bool) $attributes['displayAuthor'] : false;
 $display_featured_image = isset($attributes['displayFeaturedImage']) ? (bool) $attributes['displayFeaturedImage'] : false;
 $order = isset($attributes['order']) && 'asc' === strtolower($attributes['order']) ? 'asc' : 'desc';
+// No saved heading means the block predates the setting: show the translated default.
+$heading = isset($attributes['heading']) ? (string) $attributes['heading'] : __('Latest Posts', 'myplugin-blocks');
+$has_heading = '' !== trim(wp_strip_all_tags($heading));
+$heading_level = isset($attributes['headingLevel']) ? min(5, max(2, (int) $attributes['headingLevel'])) : 3;
+// Post titles sit one level below the block heading, or take its level when there is none.
+$title_level = $has_heading ? $heading_level + 1 : $heading_level;
 $categories = isset($attributes['categories']) && is_array($attributes['categories'])
     ? array_values(array_unique(array_filter(array_map('absint', $attributes['categories']))))
     : array();
@@ -49,7 +55,9 @@ $wrapper_attributes = get_block_wrapper_attributes(array(
 ?>
 
 <div <?php echo $wrapper_attributes; ?>>
-    <h3><?php echo esc_html__('Latest Posts', 'myplugin-blocks'); ?></h3>
+    <?php if ($has_heading) : ?>
+        <h<?php echo $heading_level; ?> class="latest-posts-heading"><?php echo wp_kses_post($heading); ?></h<?php echo $heading_level; ?>>
+    <?php endif; ?>
 
     <?php if ($recent_posts->have_posts()) : ?>
         <ul class="latest-posts-list">
@@ -64,11 +72,11 @@ $wrapper_attributes = get_block_wrapper_attributes(array(
                     <?php endif; ?>
 
                     <div class="post-content">
-                        <h4 class="post-title">
+                        <h<?php echo $title_level; ?> class="post-title">
                             <a href="<?php echo esc_url(get_permalink()); ?>">
                                 <?php echo esc_html(get_the_title()); ?>
                             </a>
-                        </h4>
+                        </h<?php echo $title_level; ?>>
 
                         <?php if ($display_date || $display_author) : ?>
                             <div class="post-meta">
