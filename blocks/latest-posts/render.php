@@ -49,7 +49,7 @@ $wrapper_attributes = get_block_wrapper_attributes(array(
                 <li class="latest-post-item">
                     <?php if ($display_featured_image && has_post_thumbnail()) : ?>
                         <div class="post-thumbnail">
-                            <a href="<?php echo esc_url(get_permalink()); ?>">
+                            <a href="<?php echo esc_url(get_permalink()); ?>" aria-label="<?php the_title_attribute(); ?>">
                                 <?php the_post_thumbnail('medium'); ?>
                             </a>
                         </div>
