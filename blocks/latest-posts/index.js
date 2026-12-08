@@ -3,7 +3,7 @@ import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
 import { PanelBody, RangeControl, ToggleControl, SelectControl, FormTokenField } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { useSelect } from '@wordpress/data';
-import { format } from '@wordpress/date';
+import { dateI18n, getSettings as getDateSettings } from '@wordpress/date';
 import { decodeEntities } from '@wordpress/html-entities';
 import './style.scss';
 
@@ -62,6 +62,9 @@ function Edit({ attributes, setAttributes }) {
     const blockProps = useBlockProps({
         className: 'latest-posts',
     });
+
+    // Match get_the_date() on the front end: the site's date format, in the site's timezone and locale.
+    const dateFormat = getDateSettings().formats.date;
 
     return (
         <>
@@ -148,7 +151,7 @@ function Edit({ attributes, setAttributes }) {
                                         <div className="post-meta">
                                             {displayDate && (
                                                 <span className="post-date">
-                                                    {format('F j, Y', post.date)}
+                                                    {dateI18n(dateFormat, post.date_gmt ? `${post.date_gmt}Z` : post.date)}
                                                 </span>
                                             )}
                                             {displayAuthor && author && (
