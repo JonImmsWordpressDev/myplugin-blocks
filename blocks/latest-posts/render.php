@@ -62,10 +62,18 @@ $wrapper_attributes = get_block_wrapper_attributes(array(
     <?php if ($recent_posts->have_posts()) : ?>
         <ul class="latest-posts-list">
             <?php while ($recent_posts->have_posts()) : $recent_posts->the_post(); ?>
+                <?php
+                // An untitled post would otherwise get links with no accessible name.
+                // Same fallback string as the editor preview.
+                $post_title = get_the_title();
+                if ('' === trim(wp_strip_all_tags($post_title))) {
+                    $post_title = __('(No title)', 'myplugin-blocks');
+                }
+                ?>
                 <li class="latest-post-item">
                     <?php if ($display_featured_image && has_post_thumbnail()) : ?>
                         <div class="post-thumbnail">
-                            <a href="<?php echo esc_url(get_permalink()); ?>" aria-label="<?php the_title_attribute(); ?>">
+                            <a href="<?php echo esc_url(get_permalink()); ?>" aria-label="<?php echo esc_attr(wp_strip_all_tags($post_title)); ?>">
                                 <?php the_post_thumbnail('medium'); ?>
                             </a>
                         </div>
@@ -74,7 +82,7 @@ $wrapper_attributes = get_block_wrapper_attributes(array(
                     <div class="post-content">
                         <h<?php echo $title_level; ?> class="post-title">
                             <a href="<?php echo esc_url(get_permalink()); ?>">
-                                <?php echo esc_html(get_the_title()); ?>
+                                <?php echo esc_html($post_title); ?>
                             </a>
                         </h<?php echo $title_level; ?>>
 
