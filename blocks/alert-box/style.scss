@@ -20,6 +20,7 @@
         border: none;
         font-size: 1.5rem;
         line-height: 1;
+        color: inherit;
         cursor: pointer;
         padding: 0.25rem 0.5rem;
         opacity: 0.6;
@@ -35,10 +36,6 @@
         background-color: #e7f3ff;
         border-color: #2196f3;
         color: #0d47a1;
-
-        .alert-close {
-            color: #0d47a1;
-        }
     }
 
     // Success style (green)
@@ -46,10 +43,6 @@
         background-color: #e8f5e9;
         border-color: #4caf50;
         color: #1b5e20;
-
-        .alert-close {
-            color: #1b5e20;
-        }
     }
 
     // Warning style (orange)
@@ -57,10 +50,6 @@
         background-color: #fff3e0;
         border-color: #ff9800;
         color: #e65100;
-
-        .alert-close {
-            color: #e65100;
-        }
     }
 
     // Error style (red)
@@ -68,9 +57,5 @@
         background-color: #ffebee;
         border-color: #f44336;
         color: #b71c1c;
-
-        .alert-close {
-            color: #b71c1c;
-        }
     }
 }
