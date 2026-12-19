@@ -96,3 +96,46 @@ function myplugin_blocks_load_textdomain() {
     );
 }
 add_action( 'plugins_loaded', 'myplugin_blocks_load_textdomain' );
+
+/**
+ * Translate the Alert Box close button's accessible name on the front end.
+ *
+ * save() stores aria-label="Close alert" as a literal so saved markup does not
+ * depend on the editor's locale; the translation is applied at render time.
+ *
+ * @param string $block_content Rendered block HTML.
+ * @return string
+ */
+function myplugin_blocks_translate_alert_close_label( $block_content ) {
+    if ( false === strpos( $block_content, 'alert-close' ) ) {
+        return $block_content;
+    }
+
+    $label = __( 'Close alert', 'myplugin-blocks' );
+
+    if ( 'Close alert' === $label ) {
+        return $block_content;
+    }
+
+    if ( class_exists( 'WP_HTML_Tag_Processor' ) ) {
+        $tags = new WP_HTML_Tag_Processor( $block_content );
+
+        while ( $tags->next_tag( array( 'tag_name' => 'button', 'class_name' => 'alert-close' ) ) ) {
+            if ( 'Close alert' === $tags->get_attribute( 'aria-label' ) ) {
+                $tags->set_attribute( 'aria-label', $label );
+            }
+        }
+
+        return $tags->get_updated_html();
+    }
+
+    // WordPress 6.0 and 6.1 have no WP_HTML_Tag_Processor.
+    return preg_replace_callback(
+        '/<button\b[^>]*\bclass="alert-close"[^>]*>/',
+        static function ( $match ) use ( $label ) {
+            return str_replace( 'aria-label="Close alert"', 'aria-label="' . esc_attr( $label ) . '"', $match[0] );
+        },
+        $block_content
+    );
+}
+add_filter( 'render_block_myplugin/alert-box', 'myplugin_blocks_translate_alert_close_label' );
