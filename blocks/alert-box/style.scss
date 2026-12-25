@@ -23,11 +23,18 @@
         color: inherit;
         cursor: pointer;
         padding: 0.25rem 0.5rem;
-        opacity: 0.6;
+        // 0.8 keeps the default colors at 3:1 or better (WCAG 1.4.11).
+        opacity: 0.8;
         transition: opacity 0.2s;
 
-        &:hover {
+        &:hover,
+        &:focus-visible {
             opacity: 1;
+        }
+
+        &:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
         }
     }
 
@@ -49,7 +56,7 @@
     &.alert-warning {
         background-color: #fff3e0;
         border-color: #ff9800;
-        color: #e65100;
+        color: #a43d00;
     }
 
     // Error style (red)
