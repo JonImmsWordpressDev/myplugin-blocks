@@ -28,6 +28,20 @@ $categories = isset($attributes['categories']) && is_array($attributes['categori
     ? array_values(array_unique(array_filter(array_map('absint', $attributes['categories']))))
     : array();
 
+// Drop categories deleted since the block was saved. With none left, show posts
+// from every category, as the editor's then-empty Categories field says.
+if (!empty($categories)) {
+    $existing_categories = get_terms(array(
+        'taxonomy'   => 'category',
+        'include'    => $categories,
+        'fields'     => 'ids',
+        'hide_empty' => false,
+    ));
+    if (!is_wp_error($existing_categories)) {
+        $categories = array_map('absint', $existing_categories);
+    }
+}
+
 // Query posts
 $query_args = array(
     'posts_per_page' => $number_of_posts,
