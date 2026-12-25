@@ -194,7 +194,11 @@ function Edit({ attributes, setAttributes }) {
                                             )}
                                             {displayAuthor && author && (
                                                 <span className="post-author">
-                                                    {__('by', 'myplugin-blocks')} {author}
+                                                    {sprintf(
+                                                        /* translators: %s: author name */
+                                                        __('by %s', 'myplugin-blocks'),
+                                                        author
+                                                    )}
                                                 </span>
                                             )}
                                         </div>
