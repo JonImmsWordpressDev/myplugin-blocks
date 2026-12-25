@@ -19,22 +19,6 @@ function Edit({ attributes, setAttributes }) {
     const TitleTag = `h${hasHeading ? headingLevel + 1 : headingLevel}`;
     const categoryIds = Array.isArray(categories) ? categories : [];
 
-    const posts = useSelect(
-        (select) => {
-            const query = {
-                per_page: numberOfPosts,
-                _embed: true,
-                order: order,
-                orderby: 'date',
-            };
-            if (categoryIds.length) {
-                query.categories = categoryIds.join(',');
-            }
-            return select('core').getEntityRecords('postType', 'post', query);
-        },
-        [numberOfPosts, order, categoryIds.join(',')]
-    );
-
     const categoryList = useSelect(
         (select) => select('core').getEntityRecords('taxonomy', 'category', {
             per_page: -1,
@@ -50,6 +34,28 @@ function Edit({ attributes, setAttributes }) {
         categoryNameById[category.id] = name;
         categoryIdByName[name.toLowerCase()] = category.id;
     });
+
+    // Like render.php, ignore categories deleted since the block was saved, so the
+    // preview matches the front end and the (then empty) Categories field.
+    const queryCategoryIds = categoryList
+        ? categoryIds.filter((id) => categoryNameById[id] !== undefined)
+        : categoryIds;
+
+    const posts = useSelect(
+        (select) => {
+            const query = {
+                per_page: numberOfPosts,
+                _embed: true,
+                order: order,
+                orderby: 'date',
+            };
+            if (queryCategoryIds.length) {
+                query.categories = queryCategoryIds.join(',');
+            }
+            return select('core').getEntityRecords('postType', 'post', query);
+        },
+        [numberOfPosts, order, queryCategoryIds.join(',')]
+    );
 
     const selectedCategoryNames = categoryList
         ? categoryIds.map((id) => categoryNameById[id]).filter(Boolean)
